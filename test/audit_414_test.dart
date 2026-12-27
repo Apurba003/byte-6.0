@@ -56,10 +56,10 @@ AudioQuality? decide({
 );
 
 void main() {
-  test('version 5.0.1 hai, pubspec 5.0.1+501, credit Apurba Laskar', () {
-    expect(Brand.version, '5.0.1');
+  test('version 6.0.0 hai, pubspec 6.0.0+600, credit Apurba Laskar', () {
+    expect(Brand.version, '6.0.0');
     expect(Brand.owner, 'Apurba Laskar');
-    expect(src('pubspec.yaml'), contains('version: 5.0.1+501'));
+    expect(src('pubspec.yaml'), contains('version: 6.0.0+600'));
   });
 
   group('quality upgrade policy', () {
@@ -271,11 +271,11 @@ void main() {
   });
 
   group('per-network quality + prefer-lossless', () {
-    test('defaults: wifi/mobile lossless, prefer-lossless ON, upgrade OFF (5.0.1 stutter-first)', () {
+    test('defaults: wifi/mobile high, prefer-lossless OFF, upgrade OFF (6.0 clean)', () {
       final st = Settings();
-      expect(st.wifiQuality, AudioQuality.lossless);
-      expect(st.mobileQuality, AudioQuality.lossless);
-      expect(st.preferLossless, isTrue);
+      expect(st.wifiQuality, AudioQuality.high);
+      expect(st.mobileQuality, AudioQuality.high);
+      expect(st.preferLossless, isFalse);
       expect(st.qualityUpgrade, isFalse); // earned cap agle gaane se, mid-song switch nahi
     });
 
@@ -620,7 +620,7 @@ void main() {
         await t.tap(find.byKey(const ValueKey('output-quality-normal')));
         await t.pump(const Duration(milliseconds: 300));
         expect(Services.i.settings.mobileQuality, AudioQuality.normal);
-        expect(Services.i.settings.wifiQuality, AudioQuality.lossless);
+        expect(Services.i.settings.wifiQuality, AudioQuality.high); // 6.0 ceiling
         Navigator.of(t.element(find.text('Audio output'))).pop();
         for (var i = 0; i < 8; i++) {
           await t.pump(const Duration(milliseconds: 100));

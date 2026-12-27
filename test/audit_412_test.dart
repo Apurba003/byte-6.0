@@ -21,10 +21,10 @@ import 'helpers.dart';
 String src(String p) => File(p).readAsStringSync().replaceAll('\r\n', '\n');
 
 void main() {
-  test('version 5.0.1 hai, pubspec 5.0.1+501, credit Apurba Laskar', () {
-    expect(Brand.version, '5.0.1');
+  test('version 6.0.0 hai, pubspec 6.0.0+600, credit Apurba Laskar', () {
+    expect(Brand.version, '6.0.0');
     expect(Brand.owner, 'Apurba Laskar');
-    expect(src('pubspec.yaml'), contains('version: 5.0.1+501'));
+    expect(src('pubspec.yaml'), contains('version: 6.0.0+600'));
   });
 
   group('noise: stacked gain hard ceiling', () {

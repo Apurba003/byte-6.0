@@ -32,6 +32,7 @@ Map<String, Object?> mySound() => {
   'ldOn': true,
   'spMode': 1, // Wide khud chuna (5.0.1 clean default Off hai)
   'clean501': true, // migration ke baad ki apni pasand
+  'clean600': true,
   'bal': -0.3,
   'mono': false,
   'semis': 0.0,
@@ -227,7 +228,7 @@ void main() {
       expect(g, contains('aecho='));
       expect(mpvAf(lab, tempo: 'scaletempo:scale=1.00000000'), startsWith('scaletempo:scale=1.00000000,lavfi=['));
       expect(mpvFilterGraph(AudioLab()..openForTest({'ldOn': false, 'spMode': 0})), '', reason: 'untouched sound = no filters');
-      final mono = AudioLab()..openForTest({'mono': true, 'ldOn': false});
+      final mono = AudioLab()..openForTest({'mono': true, 'ldOn': false, 'clean600': true});
       expect(mpvFilterGraph(mono), 'aformat=channel_layouts=stereo,pan=stereo|c0=0.50*c0+0.50*c1|c1=0.50*c0+0.50*c1');
     });
 

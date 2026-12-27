@@ -79,6 +79,8 @@ void main() {
           'ldOn': true, 'ldBoost': 7.0, 'spMode': 2, 'eqOn': true,
           'rvOn': true, 'xfOn': true, 'tilt': 3.0, 'bassShelf': 4.0,
           'trebleShelf': -2.0, 'f32': true, 'clean501': true,
+          'preamp': 6.0, 'autoPre': false, 'mono': true, 'bal': -0.4,
+          'semis': -2.0,
         });
       expect(lab.loudOn, isFalse, reason: 'UI hati, ON atka na rahe');
       expect(lab.spatialOn, isFalse);
@@ -87,6 +89,19 @@ void main() {
       expect(lab.crossfeedOn, isFalse);
       expect(lab.tiltDb, 0);
       expect(lab.bassShelfDb, 0);
+      // Manual preamp/mono/balance/pitch bhi bina UI ke atke na rahein.
+      expect(lab.manualPreampOn, isFalse);
+      expect(lab.effectivePreamp, 0);
+      expect(lab.mono, isFalse);
+      expect(lab.balance, 0);
+      expect(lab.pitchSemis, 0);
+      expect(lab.nativeConfig()['limiterOn'], isFalse);
+      expect(lab.nativeConfig()['inputGain'], 0);
+      // Migration ne "explicit" nahi banaya: spatial chhua hi nahi gaya,
+      // partySound clean OFF saaf bhejta hai.
+      expect(lab.spatialExplicit, isFalse);
+      expect(lab.partySound()['ldOn'], isFalse);
+      expect(lab.partySound()['spMode'], 0);
       expect(lab.debugAll['clean600'], isTrue);
       // Settings migration wiring source mein hai.
       final s = src('lib/data/settings.dart');

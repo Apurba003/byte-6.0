@@ -12,10 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Byte 3.0 brand', () {
-    test('naam, credit aur version 5.0.1', () {
+    test('naam, credit aur version 6.0.0', () {
       expect(Brand.appName, 'Byte');
       expect(Brand.owner, 'Apurba Laskar');
-      expect(Brand.version, '5.0.1');
+      expect(Brand.version, '6.0.0');
     });
   });
 

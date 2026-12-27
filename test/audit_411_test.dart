@@ -181,11 +181,12 @@ void main() {
       expect(SourceFormat.fromJson(lossy).label, isNull, reason: 'lossy par lossless badge nahi');
     });
 
-    test('settings default lossless tier, label sach likha hai', () {
+    test('settings default high tier (6.0), label sach likha hai', () {
       final st = Settings();
-      expect(st.wifiQuality, AudioQuality.lossless);
-      expect(st.mobileQuality, AudioQuality.lossless);
-      expect(st.downloadQuality, AudioQuality.lossless);
+      // 6.0 ceiling high (AAC 320 sach); lossless khud chuno.
+      expect(st.wifiQuality, AudioQuality.high);
+      expect(st.mobileQuality, AudioQuality.high);
+      expect(st.downloadQuality, AudioQuality.high);
       expect(qualityLabel(AudioQuality.lossless), 'Lossless/Best', reason: '5.0.1 sach tier label');
       final d = qualityDetail(AudioQuality.lossless);
       expect(d, contains('Real lossless'));

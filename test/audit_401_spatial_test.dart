@@ -147,9 +147,8 @@ void main() {
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('createChannelSplitter'));
     expect(html, contains('spatial'));
-    final screen = File('lib/ui/screens/audio_lab_screen.dart').readAsStringSync();
-    expect(screen, contains('Spatial audio'));
-    expect(screen, contains('SpatialMode'));
+    // 6.0: Audio Lab screen hati, spatial output sheet mein hai.
+    expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
     final parts = File('lib/ui/player_parts.dart').readAsStringSync();
     expect(parts, contains('Spatial audio'));
     expect(parts, contains('spatialMode'));

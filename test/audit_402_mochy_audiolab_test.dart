@@ -244,10 +244,11 @@ void main() {
     final lab = AudioLab()..openForTest({});
     lab.mixStyle = MixStyle.loFi;
     expect(lab.debugAll['mixStyle'], MixStyle.loFi.index);
-    final screen = File('lib/ui/screens/audio_lab_screen.dart').readAsStringSync();
-    expect(screen, contains('Lo-fi'));
-    expect(screen, contains('Bass shelf'));
-    expect(screen, contains('Treble shelf'));
+    // 6.0: Audio Lab screen hati; Mix style player ke Mix controls mein.
+    expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
+    final parts = File('lib/ui/player_parts.dart').readAsStringSync();
+    expect(parts, contains("MixStyle.loFi => 'Lo-fi'"));
+    expect(parts, contains('mixStyleLabel'));
     final handler = File('lib/player/byte_handler.dart').readAsStringSync();
     expect(handler, contains('MixStyle.loFi'));
   });
@@ -301,14 +302,14 @@ void main() {
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('createStereoPanner'));
     expect(html, contains('crossfeed'));
-    final screen = File('lib/ui/screens/audio_lab_screen.dart').readAsStringSync();
-    for (final s in ['Headphone correction', 'Tilt', '8D', 'Level meter', 'Mix style', 'Profiles', 'Q ']) {
-      expect(screen, contains(s), reason: s);
-    }
+    // 6.0: Audio Lab screen + uske Tilt/Crossfeed/Profiles controls
+    // hate; Mix style aur spatial (8D) output/Mix sheet mein bache.
+    expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
     final parts = File('lib/ui/player_parts.dart').readAsStringSync();
-    expect(parts, contains('Tilt'));
-    expect(parts, contains('Crossfeed'));
+    expect(parts, isNot(contains('AudioLabScreen')));
     expect(parts, contains('8D'));
+    expect(parts, contains('Spatial audio'));
+    expect(parts, contains('mixStyle'));
     final handler = File('lib/player/byte_handler.dart').readAsStringSync();
     expect(handler, contains('MixStyleMath'));
     final main = File('lib/main.dart').readAsStringSync();

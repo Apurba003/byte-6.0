@@ -190,14 +190,14 @@ void main() {
       expect(bestAudioFormat([_fmt(251, 'audio/webm; codecs="opus"', 140000), _fmt(600, 'audio/webm; codecs="opus"', 170000)])['itag'], 600);
     });
 
-    test('Wi-Fi, mobile data and downloads all default to Lossless tier (4.0)', () async {
+    test('Wi-Fi, mobile data and downloads all default to High tier (6.0)', () async {
       final box = await Hive.openBox('settings');
       await box.delete('qWifi');
       await box.delete('qMobile');
       await box.delete('qDownload');
-      expect(sv.settings.wifiQuality, AudioQuality.lossless);
-      expect(sv.settings.mobileQuality, AudioQuality.lossless);
-      expect(sv.settings.downloadQuality, AudioQuality.lossless);
+      expect(sv.settings.wifiQuality, AudioQuality.high);
+      expect(sv.settings.mobileQuality, AudioQuality.high);
+      expect(sv.settings.downloadQuality, AudioQuality.high);
     });
 
     test('the old "Normal" default is lifted to Best once; a later choice sticks', () async {

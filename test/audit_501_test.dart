@@ -52,6 +52,7 @@ void main() {
           'spMode': 2,
           'spStr': 0.9,
           'clean501': true,
+          'clean600': true, // migration ke baad ki apni pasand
         });
       guest.borrow(sound);
       expect(guest.loudOn, isFalse);
@@ -89,7 +90,7 @@ void main() {
       }
     });
 
-    test('custom tuning ON untouched', () {
+    test('custom tuning: 6.0 migration neutral, flag ke baad untouched', () {
       for (final m in <Map<String, Object?>>[
         {'ldOn': true, 'ldMode': 3}, // Max khud chuna
         {'ldOn': true, 'ldMode': 0},
@@ -99,17 +100,22 @@ void main() {
         {'ldOn': true, 'ldBass': 2.0},
         {'ldOn': true, 'ldBass': 0.0}, // manual bass select kiya tha
       ]) {
+        // 6.0 pehli baar: Audio Lab layer hati, stored ON neutral.
         final lab = AudioLab()..openForTest(m);
-        expect(lab.loudOn, isTrue, reason: 'custom $m untouched');
+        expect(lab.loudOn, isFalse, reason: '6.0 neutral $m');
+        // Migration ho chuka ho toh khud on ki pasand waisi rahe.
+        final after = AudioLab()..openForTest({...m, 'clean600': true});
+        expect(after.loudOn, isTrue, reason: 'custom $m untouched');
       }
     });
 
     test('ek hi baar: flag ke baad khud on kiya default-tuning ON rahe', () {
-      final lab = AudioLab()..openForTest({'ldOn': true, 'clean501': true});
+      final lab = AudioLab()
+        ..openForTest({'ldOn': true, 'clean501': true, 'clean600': true});
       expect(lab.loudOn, isTrue, reason: 'migration ho chuka, user ki pasand');
       // Flag Hive persist wiring source mein hai (open par put).
       final s = src('lib/audiolab/audio_lab.dart');
-      expect(s, contains("_migrateClean501();\n    // Migration flag"));
+      expect(s, contains("_migrateClean501();\n    _migrateClean600();\n    // Migration flag"));
       expect(s, contains("unawaited(_b?.put('v', jsonEncode(_m)));"));
     });
   });
@@ -124,18 +130,23 @@ void main() {
       expect(b.spatialStrength, 0.4);
     });
 
-    test('custom strength/mode untouched', () {
+    test('custom strength/mode: 6.0 neutral, flag ke baad untouched', () {
+      // 6.0 pehli baar stored spatial neutral (clean normal).
       final a = AudioLab()..openForTest({'spMode': 1, 'spStr': 0.7});
+      expect(a.spatialMode, SpatialMode.off, reason: '6.0 neutral');
+      final aAfter = AudioLab()
+        ..openForTest({'spMode': 1, 'spStr': 0.7, 'clean600': true});
       expect(
-        a.spatialMode,
+        aAfter.spatialMode,
         SpatialMode.wide,
         reason: 'custom strength = apni pasand',
       );
       for (final mode in [2, 3, 4]) {
-        final lab = AudioLab()..openForTest({'spMode': mode});
+        final lab = AudioLab()..openForTest({'spMode': mode, 'clean600': true});
         expect(lab.spatialMode.index, mode);
       }
-      final flagged = AudioLab()..openForTest({'spMode': 1, 'clean501': true});
+      final flagged = AudioLab()
+        ..openForTest({'spMode': 1, 'clean501': true, 'clean600': true});
       expect(
         flagged.spatialMode,
         SpatialMode.wide,
@@ -168,12 +179,8 @@ void main() {
       }
     });
 
-    test('teeno jagah gate + sach note wiring', () {
-      final lab = src('lib/ui/screens/audio_lab_screen.dart');
-      expect(lab, contains("onAndroid ? (v) => st.preferUsbDac = v : null"));
-      expect(lab, contains("onAndroid ? (v) => lab.float32 = v : null"));
-      expect(lab, contains("onAndroid ? (v) => st.bitPerfect = v : null"));
-      expect(lab, contains('Android app only'));
+    test('gate + sach note wiring (Audio Lab screen hati, 6.0)', () {
+      expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
       final settings = src('lib/ui/screens/settings_pages.dart');
       expect(
         settings,
@@ -209,21 +216,19 @@ void main() {
       },
     );
 
-    test('sliders caps se gate, compression note', () {
-      final s = src('lib/ui/screens/audio_lab_screen.dart');
-      expect(s, contains("enabled: lab.loudOn && caps.compression"));
-      expect(s, contains('Compression yaha nahi lagta'));
-      // Reverb ke saare sliders + crossfeed fine sliders caps gate.
-      expect(
-        'enabled: lab.reverbOn && caps.reverb'.allMatches(s).length,
-        greaterThanOrEqualTo(7),
-      );
-      expect(
-        'enabled: lab.crossfeedOn && caps.crossfeed'.allMatches(s).length,
-        greaterThanOrEqualTo(3),
-      );
-      expect(s, isNot(contains('enabled: lab.reverbOn)')));
-      expect(s, isNot(contains('enabled: lab.crossfeedOn)')));
+    test('reverb/crossfeed/compression sliders UI mein nahi (6.0)', () {
+      // Audio Lab layer hati: koi dummy slider bacha hi nahi hai.
+      expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
+      for (final p in [
+        'lib/ui/player_parts.dart',
+        'lib/ui/screens/settings_pages.dart',
+        'lib/ui/screens/settings_screen.dart',
+      ]) {
+        final s = src(p);
+        expect(s, isNot(contains('lab.reverbOn')), reason: p);
+        expect(s, isNot(contains('lab.crossfeedOn')), reason: p);
+        expect(s, isNot(contains('caps.compression')), reason: p);
+      }
     });
   });
 

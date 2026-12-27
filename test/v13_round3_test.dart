@@ -118,15 +118,36 @@ void main() {
       return double.parse(m!.group(1)!);
     }
 
-    testWidgets('on by default: blur + bright edge', (t) async {
-      expect(sv.settings.liquidGlass, isTrue);
+    testWidgets('off by default (6.0): solid; khud on karo toh halka blur + edge', (t) async {
+      expect(sv.settings.liquidGlass, isFalse);
+      expect(sv.settings.glassEffects, isFalse);
       await t.pumpWidget(host(box));
+      expect(find.byType(BackdropFilter), findsNothing);
+      await t.runAsync(() async {
+        sv.settings.glassEffects = true;
+        sv.settings.liquidGlass = true;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      addTearDown(() {
+        sv.settings.glassEffects = false;
+        sv.settings.liquidGlass = false;
+      });
+      await t.pumpWidget(host(box));
+      await t.pump(const Duration(milliseconds: 400)); // blur ease-in
       expect(find.byType(BackdropFilter), findsOneWidget);
       expect(find.byKey(const ValueKey('glass-edge')), findsOneWidget);
-      expect(sigmaOf(t), greaterThan(15));
+      // 6.0 budget cap 10: blur halka hi rahega.
+      expect(sigmaOf(t), lessThanOrEqualTo(10));
+      expect(sigmaOf(t), greaterThan(0));
     });
 
     testWidgets('low-RAM phone: lighter blur', (t) async {
+      sv.settings.glassEffects = true;
+      sv.settings.liquidGlass = true;
+      addTearDown(() {
+        sv.settings.glassEffects = false;
+        sv.settings.liquidGlass = false;
+      });
       GlassPerf.applyDeviceInfo({'lowRam': true, 'totalMemMb': 1900});
       expect(GlassPerf.light.value, isTrue);
       await t.pumpWidget(host(box));
@@ -148,7 +169,7 @@ void main() {
 
     testWidgets('setting off: solid, no blur', (t) async {
       sv.settings.liquidGlass = false;
-      addTearDown(() => sv.settings.liquidGlass = true);
+      addTearDown(() => sv.settings.liquidGlass = false);
       await t.pumpWidget(host(box));
       expect(find.byType(BackdropFilter), findsNothing);
       expect(glassLevel(), 0);

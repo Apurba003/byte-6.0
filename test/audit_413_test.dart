@@ -29,10 +29,10 @@ void main() {
     sv.settings.autoplay = false;
   });
 
-  test('version 5.0.1 hai, pubspec 5.0.1+501, credit Apurba Laskar', () {
-    expect(Brand.version, '5.0.1');
+  test('version 6.0.0 hai, pubspec 6.0.0+600, credit Apurba Laskar', () {
+    expect(Brand.version, '6.0.0');
     expect(Brand.owner, 'Apurba Laskar');
-    expect(src('pubspec.yaml'), contains('version: 5.0.1+501'));
+    expect(src('pubspec.yaml'), contains('version: 6.0.0+600'));
   });
 
   group('noise: default hotness + ceilings', () {
@@ -329,7 +329,7 @@ void main() {
       // zeta .92 / omega 5 ka asal step response t=0.5 par ~0.75 hai
       // (pehle omega 9 par 0.97 — bahut tez, Auris jaisa bhaari nahi).
       expect(ByteMotion.gentle.transform(0.5), closeTo(0.75, 0.02));
-      expect(ByteMotion.staggerCap, 8);
+      expect(ByteMotion.staggerCap, 4); // 6.0 halka stagger
     });
 
     test('hero present: FullBleedCover np-art + flightShuttle radius lerp', () {

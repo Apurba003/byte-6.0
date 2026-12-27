@@ -70,6 +70,9 @@ class FakeLink extends ChangeNotifier implements PartyLink {
 }
 
 Map<String, Object?> hostSettings() => {
+  // 6.0 migration ke baad ka current sound (khud/host se on hua);
+  // party serialize/apply/restore crash ya lose na kare.
+  'clean501': true, 'clean600': true,
   'eqOn': true,
   'nodes': [
     {'t': 0, 'f': 80.0, 'g': 7.5, 'q': 0.71},
@@ -90,6 +93,7 @@ Map<String, Object?> hostSettings() => {
 };
 
 Map<String, Object?> guestSettings() => {
+  'clean501': true, 'clean600': true,
   'eqOn': false,
   'preset': 'Bass Booster',
   'nodes': [
@@ -169,7 +173,7 @@ void main() {
     });
 
     test('keys the host never touched fall back to the defaults, like on his phone', () {
-      final host = AudioLab()..openForTest({'mono': true});
+      final host = AudioLab()..openForTest({'mono': true, 'clean600': true});
       final guest = AudioLab()..openForTest(guestSettings());
       guest.borrow(host.partySound());
       expect(guest.eqOn, isFalse);

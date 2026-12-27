@@ -14,7 +14,8 @@ void main() {
     // 5.0.1 normal clean: kuch on nahi toh limiter bhi nahi (sound
     // untouched); loudness khud on karte hi strong limiter guard.
     expect((AudioLab()..openForTest({})).nativeConfig()['limiterOn'], isFalse);
-    final lab = AudioLab()..openForTest({'ldOn': true, 'clean501': true});
+    // 6.0: loudness output sheet se khud on karo, tab limiter guard.
+    final lab = AudioLab()..openForTest({})..loudOn = true;
     final c = lab.nativeConfig();
     expect(c['limiterOn'], isTrue);
     expect(c['limiterThreshold'], -3.0, reason: 'speaker phatna band, -1 kaafi nahi tha');
@@ -23,7 +24,7 @@ void main() {
   });
 
   test('Linux mpv alimiter limit 0.71 (-3 dB)', () {
-    final lab = AudioLab()..openForTest({'ldOn': true, 'clean501': true});
+    final lab = AudioLab()..openForTest({})..loudOn = true;
     expect(mpvFilterGraph(lab), contains('alimiter=limit=0.71'));
   });
 
@@ -46,9 +47,11 @@ void main() {
     expect(ByteDesktopAudio.boostedVolume(1, 0), 100, reason: 'boost off = untouched, ceiling sirf boost on par');
   });
 
-  test('player 3 dots menu mein Audio Lab row hai', () {
+  test('player 3 dots mein Audio Lab row nahi, output sheet hai (6.0)', () {
     final src = File('lib/ui/player_parts.dart').readAsStringSync();
-    expect(src, contains("'Audio Lab'"));
-    expect(src, contains('AudioLabScreen'));
+    expect(src, isNot(contains('AudioLabScreen')));
+    expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
+    expect(src, contains("'Audio output & quality'"));
+    expect(src, contains('showOutputSheet'));
   });
 }

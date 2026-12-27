@@ -381,20 +381,23 @@ class AudioLab extends ChangeNotifier {
   /// 6.0 Bitchord-only: Audio Lab UI hat gayi, isliye purana stored
   /// loudness/spatial/EQ/reverb/crossfeed/tilt/shelf ek baar neutral
   /// karo — warna bina band karne ke option ke sound badla rehta.
-  /// Mix style aur classic equalizer (Settings) untouched hain.
+  /// Manual preamp/mono/balance/pitch bhi wahi layer the: woh bhi
+  /// neutral, warna limiter/mono bina UI ke atka rehta. Keys remove
+  /// karte hain (false/0 set nahi): default OFF lagega, spatial
+  /// "explicit" nahi mana jayega aur partySound clean OFF saaf
+  /// synthesize karega. Mix style aur classic equalizer (Settings)
+  /// untouched hain; loudness/spatial output sheet se khud on
+  /// karne par flag ke baad waisa hi rahega.
   void _migrateClean600() {
     if (_m['clean600'] == true) return;
     _m['clean600'] = true;
-    _m['ldOn'] = false;
-    _m['spMode'] = 0;
-    _m['eqOn'] = false;
-    _m['rvOn'] = false;
-    _m['xfOn'] = false;
-    _m['tilt'] = 0.0;
-    _m['bassShelf'] = 0.0;
-    _m['trebleShelf'] = 0.0;
-    _m['f32'] = false;
-    _m.remove('autoEq');
+    for (final k in const [
+      'ldOn', 'spMode', 'eqOn', 'rvOn', 'xfOn', 'tilt', 'bassShelf',
+      'trebleShelf', 'f32', 'autoEq', 'preamp', 'autoPre', 'mono',
+      'bal', 'semis',
+    ]) {
+      _m.remove(k);
+    }
   }
 
   T _g<T>(String k, T d) {

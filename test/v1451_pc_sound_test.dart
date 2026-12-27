@@ -47,9 +47,9 @@ void main() {
     test('an Audio Lab chain is never sent to the player (default, Flat, Bass Booster, everything on)', () async {
       for (final m in <Map<String, Object?>>[
         {},
-        {'eqOn': true, 'preset': 'Flat', 'nodes': [for (final n in nodesFromBands(eqPresets['Flat']!)) n.toJson()]},
-        {'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()]},
-        {'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()], 'rvOn': true, 'ldOn': true, 'xfOn': true, 'mono': true, 'bal': -0.25},
+        {'clean600': true, 'eqOn': true, 'preset': 'Flat', 'nodes': [for (final n in nodesFromBands(eqPresets['Flat']!)) n.toJson()]},
+        {'clean600': true, 'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()]},
+        {'clean600': true, 'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()], 'rvOn': true, 'ldOn': true, 'xfOn': true, 'mono': true, 'bal': -0.25},
       ]) {
         final lab = AudioLab()..openForTest(m);
         await const DesktopSoundBackend().apply(lab, lab.nativeConfig());
@@ -73,7 +73,7 @@ void main() {
       ByteDesktopAudio.filtersSupported = ByteDesktopAudio.defaultFiltersSupported();
       ByteDesktopAudio.effects = '';
     });
-    final lab = AudioLab()..openForTest({'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()]});
+    final lab = AudioLab()..openForTest({'clean600': true, 'eqOn': true, 'preset': 'Bass Booster', 'nodes': [for (final n in nodesFromBands(eqPresets['Bass Booster']!)) n.toJson()]});
     await ByteDesktopAudio.setEffects(mpvFilterGraph(lab));
     expect(ByteDesktopAudio.usableEffects, contains('equalizer'));
   });

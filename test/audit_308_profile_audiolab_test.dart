@@ -40,22 +40,22 @@ void main() {
     expect(lab.loudBassDb, 3.5);
   });
 
-  test('profile pic select option + 3 dots Audio Lab inline wiring', () {
+  test('profile pic select option + output sheet bass wiring (6.0)', () {
     final accountUi = File('lib/ui/account_ui.dart').readAsStringSync();
     final settings = File('lib/data/settings.dart').readAsStringSync();
     final playerParts = File('lib/ui/player_parts.dart').readAsStringSync();
-    final labScreen = File('lib/ui/screens/audio_lab_screen.dart').readAsStringSync();
     // Profile pic: picker + persist + avatar mein dikhe.
     expect(settings, contains('profilePhoto'));
     expect(accountUi, contains('Profile photo'));
     expect(accountUi, contains('FileType.image'));
     expect(accountUi, contains('profilePhoto'));
-    // 3 dots: inline loudness toggle/mode/boost/bass + pura Audio Lab.
-    expect(playerParts, contains('player-audiolab'));
+    // 6.0: Audio Lab screen/inline row hati; loudness+bass output
+    // sheet mein khud on karne par milte hain.
+    expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
+    expect(playerParts, isNot(contains('AudioLabScreen')));
+    expect(playerParts, isNot(contains('Open full Audio Lab')));
+    expect(playerParts, contains("'Audio output & quality'"));
     expect(playerParts, contains('loudBassManualDb'));
-    expect(playerParts, contains('Open full Audio Lab'));
-    // Audio Lab screen mein bhi bass select.
-    expect(labScreen, contains("'Bass'"));
-    expect(labScreen, contains('loudBassManualDb'));
+    expect(playerParts, contains("ValueKey('output-bass')"));
   });
 }

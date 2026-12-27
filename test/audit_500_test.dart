@@ -25,19 +25,19 @@ AudioStream stream(String mime, int bitrate) => AudioStream(
 
 void main() {
   test(
-    '5.0.1+501, credit Apurba Laskar, base-href /byte-5.0/, logo same files',
+    '6.0.0+600, credit Apurba Laskar, base-href /byte-6.0/, logo same files',
     () {
-      expect(Brand.version, '5.0.1');
+      expect(Brand.version, '6.0.0');
       expect(Brand.owner, 'Apurba Laskar');
       expect(Brand.copyright, contains('Apurba Laskar'));
-      expect(src('pubspec.yaml'), contains('version: 5.0.1+501'));
+      expect(src('pubspec.yaml'), contains('version: 6.0.0+600'));
       expect(src('pubspec.yaml'), contains('Apurba Laskar'));
       expect(
         src('.github/workflows/pages.yml'),
-        contains('--base-href /byte-5.0/'),
+        contains('--base-href /byte-6.0/'),
       );
-      expect(src('README.md'), contains('# Byte 5.0'));
-      expect(src('README.md'), contains('apurba003.github.io/byte-5.0/'));
+      expect(src('README.md'), contains('# Byte 6.0'));
+      expect(src('README.md'), contains('apurba003.github.io/byte-6.0/'));
       expect(src('README.md'), contains('Credit: Apurba Laskar'));
       // Logo same rakha: drawn logo + web icons base tree se aaye hain.
       expect(File('lib/ui/logo.dart').existsSync(), isTrue);
@@ -117,21 +117,15 @@ void main() {
     test(
       'Windows/Mac dummy slider nahi: caps gate + sach note source mein',
       () {
-        final screen = src('lib/ui/screens/audio_lab_screen.dart');
-        expect(
-          screen,
-          contains('enabled: lab.loudOn && caps.loudness && caps.eq'),
-        );
-        expect(screen, contains('bass shelf/compression not available'));
+        // 6.0: Audio Lab screen hati; bass slider output sheet mein
+        // caps se gate hai (Windows shelf nahi = dummy slider nahi).
+        expect(File('lib/ui/screens/audio_lab_screen.dart').existsSync(), isFalse);
         final pp = src('lib/ui/player_parts.dart');
         expect(
           pp,
           contains('caps.eq ? (v) => lab.loudBassManualDb = v : null'),
         );
-        expect(
-          pp,
-          contains('on && caps.eq ? (v) => lab.loudBassManualDb = v : null'),
-        );
+        expect(pp, contains('bass shelf not available'));
       },
     );
   });
@@ -164,11 +158,10 @@ void main() {
     );
 
     test('spatial/reverb akele on hon tab bhi limiter on', () {
-      final lab = AudioLab()
-        ..openForTest({'ldOn': false, 'spMode': SpatialMode.threeD.index});
+      // 6.0 migration ke baad khud/host se on hua sound.
+      final lab = AudioLab()..openForTest({})..spatialMode = SpatialMode.threeD;
       expect(lab.nativeConfig()['limiterOn'], isTrue);
-      final lab2 = AudioLab()
-        ..openForTest({'ldOn': false, 'spMode': 0, 'rvOn': true});
+      final lab2 = AudioLab()..openForTest({})..reverbOn = true;
       expect(lab2.nativeConfig()['limiterOn'], isTrue);
     });
   });

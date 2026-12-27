@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:byte/services.dart';
 import 'package:byte/ui/now_playing.dart' show CoverDrift;
 import 'package:byte/ui/screens/library_screen.dart';
@@ -57,9 +59,14 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('Settings: Audio Lab and Wear OS rows', (t) async {
+  testWidgets('Settings: Audio Lab row nahi (6.0), Equalizer + Wear OS rows', (t) async {
     await show(t, const SettingsScreen());
-    expect(find.byKey(const ValueKey('settings-audio-lab')), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-audio-lab')), findsNothing);
+    expect(find.text('Audio Lab'), findsNothing);
+    // Classic equalizer entry source mein hai, Audio Lab entry nahi.
+    final settingsSrc = File('lib/ui/screens/settings_screen.dart').readAsStringSync();
+    expect(settingsSrc, contains('const EqualizerScreen()'));
+    expect(settingsSrc, isNot(contains('AudioLabScreen')));
     expect(find.byKey(const ValueKey('settings-wear')), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('settings-wear')));
     await t.pump(const Duration(milliseconds: 400));
